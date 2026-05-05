@@ -1,0 +1,142 @@
+############################
+# GO
+############################
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Go coverage
+*.out
+coverage.*
+profile.*
+
+# Vendor (kullanılmıyorsa)
+vendor/
+
+# Go workspace
+go.work
+go.work.sum
+
+
+############################
+# BUILD / DIST
+############################
+bin/
+build/
+dist/
+out/
+tmp/
+
+
+############################
+# LOGS
+############################
+*.log
+logs/
+log/
+
+
+############################
+# ENV / SECRETS
+############################
+.env
+.env.*
+*.env
+secrets/
+*.key
+*.pem
+*.crt
+
+
+############################
+# DOCKER
+############################
+docker-data/
+.docker/
+docker-compose.override.yml
+
+
+############################
+# KUBERNETES / HELM
+############################
+*.kubeconfig
+.kube/
+charts/*.tgz
+
+
+############################
+# FRONTEND (React / Vite / Node)
+############################
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+dist/
+build/
+
+.vite/
+.cache/
+
+
+############################
+# TEST / RUNTIME DATA
+############################
+testdata/
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+
+############################
+# OS
+############################
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+
+############################
+# IDE / EDITOR
+############################
+# VS Code
+.vscode/
+
+# JetBrains
+.idea/
+*.iml
+
+# Vim
+*.swp
+*.swo
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+
+############################
+# MISC
+############################
+*.bak
+*.tmp
+*.old
+
+# Git
+.git-rewrite/

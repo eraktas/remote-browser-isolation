@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBI Admin Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="admin.css?v=2">
+</head>
+<body>
+    <div class="dashboard-wrap">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">RBI</div>
+                <h2>Admin</h2>
+            </div>
+            <nav>
+                <a href="#" class="active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Live Sessions
+                </a>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <div class="top-bar">
+                <div class="header-text">
+                    <h1>Active Connections</h1>
+                    <p>Monitor and manage user browser isolations</p>
+                </div>
+                <div class="header-actions">
+                    <div class="status-indicator">
+                        <span class="pulse"></span>
+                        System Online
+                    </div>
+                    <button id="logoutBtn" class="logout-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div class="stats-cards">
+                <div class="card stat-card">
+                    <div class="stat-title">Active Isolations</div>
+                    <div class="stat-val" id="activeCount">0</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-title">Total Sessions Today</div>
+                    <div class="stat-val" id="totalCount">0</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-title">Pending Requests</div>
+                    <div class="stat-val" id="requestsCount">0</div>
+                </div>
+            </div>
+
+            <div class="card table-card" style="margin-bottom: 32px;">
+                <div class="table-header">
+                    <h2>Connection History</h2>
+                    <button id="refreshBtn" class="refresh-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-refresh-cw"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="session-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Username</th>
+                                <th>Session ID</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Active Section / URL</th>
+                                <th>Duration</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionBody">
+                            <!-- Sessions will be populated here -->
+                            <tr class="empty-row"><td colspan="8">Loading session data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card table-card">
+                <div class="table-header">
+                    <h2>Access Requests</h2>
+                    <span class="info-badge">Requires Approval</span>
+                </div>
+                
+                <div class="table-container">
+                    <table class="session-table requests-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Request Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsBody">
+                            <!-- Requests will be populated here -->
+                            <tr class="empty-row"><td colspan="3">No pending access requests.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <div class="modal-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" class="feather feather-alert-triangle" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <h3>Disconnect User</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to forcibly disconnect this session?</p>
+                <p class="mono-text" id="confirmSessionId"></p>
+                <div style="margin-top: 15px; margin-bottom: 15px;">
+                    <label for="kickReasonInput"
+                        style="display: block; font-size: 0.9rem; margin-bottom: 5px; color: var(--text-muted);">Reason
+                        (optional)</label>
+                    <input type="text" id="kickReasonInput" placeholder="Why are you kicking this user?"
+                        style="width: 100%; padding: 8px 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; font-family: inherit; font-size: 0.9rem;">
+                </div>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="confirmNotifyCheck" checked>
+                    <span class="checkmark"></span>
+                    Notify user about termination
+                </label>
+                <p class="warning-text">This action will immediately terminate the user's browser isolation.</p>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmCancelBtn" class="btn-cancel">Cancel</button>
+                <button id="confirmActionBtn" class="btn-danger">Yes, Disconnect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Moment.js for easy time formatting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="admin.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remote Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --bar: #111827;
+      --bar-border: #1f2d45;
+      --btn: #1e2d45;
+      --btn-hover: #2a3f60;
+      --btn-active: #1a2a40;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59,130,246,0.25);
+      --text: #e2eaf5;
+      --text-muted: #6b7fa3;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --url-bg: #0d1626;
+      --url-border: #233250;
+      --shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ─── Navigation Bar ─────────────────────────────────── */
+    #nav-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bar);
+      border-bottom: 1px solid var(--bar-border);
+      height: 48px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: var(--btn);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      flex-shrink: 0;
+    }
+    .nav-btn:hover  { background: var(--btn-hover); box-shadow: 0 0 8px var(--accent-glow); }
+    .nav-btn:active { background: var(--btn-active); transform: scale(0.93); }
+    .nav-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .nav-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--bar-border);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    #url-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--url-bg);
+      border: 1px solid var(--url-border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      height: 34px;
+    }
+    #url-form:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    #url-lock {
+      padding: 0 8px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+    #url-lock svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    #url-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 0 4px;
+      min-width: 0;
+    }
+    #url-input::placeholder { color: var(--text-muted); }
+
+    #url-go {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 34px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s;
+      padding: 0;
+    }
+    #url-go:hover { color: var(--accent); }
+    #url-go svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Status + FPS chips */
+    #status-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--btn);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    #status-chip .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--warn);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    #status-chip.ok .dot  { background: var(--ok); }
+    #status-chip.err .dot { background: var(--err); }
+
+    #fps-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--btn);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Fullscreen button highlight */
+    #btn-fullscreen { color: var(--text-muted); }
+    #btn-fullscreen:hover { color: var(--accent); }
+
+    /* ─── Viewport Area ──────────────────────────────────── */
+    #viewport-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      /* Fill the wrapper while preserving 16:9 */
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: crosshair;
+      outline: none;
+    }
+
+    canvas { background: #000; }
+
+    video {
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    canvas {
+      z-index: 1;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Fullscreen: hide nav bar */
+    :fullscreen #nav-bar { display: none; }
+    :-webkit-full-screen #nav-bar { display: none; }
+
+    /* Kicked Overlay Styles */
+    #kicked-overlay {
+      background-color: rgba(10, 14, 26, 0.95) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    
+    .kicked-content {
+      text-align: center;
+      max-width: 400px;
+      padding: 40px;
+      background: rgba(17, 24, 39, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .kicked-content svg {
+      width: 48px;
+      height: 48px;
+      color: var(--err);
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.4));
+    }
+
+    .kicked-content h2 {
+      margin: 0 0 12px 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .kicked-content p {
+      color: var(--text-muted);
+      margin: 0 0 24px 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .kicked-btn {
+      background: var(--btn);
+      color: var(--text);
+      border: 1px solid var(--bar-border);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .kicked-btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- Navigation Bar -->
+    <div id="nav-bar">
+      <!-- Back -->
+      <button class="nav-btn" id="btn-back" title="Geri (Alt+←)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <!-- Forward -->
+      <button class="nav-btn" id="btn-forward" title="İleri (Alt+→)">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <!-- Reload -->
+      <button class="nav-btn" id="btn-reload" title="Yenile (F5)">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+
+      <div class="nav-sep"></div>
+
+      <!-- URL bar -->
+      <form id="url-form" autocomplete="off" onsubmit="return false;">
+        <span id="url-lock" title="Güvenli bağlantı">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <input id="url-input" type="text" spellcheck="false"
+               placeholder="URL gir veya ara…" autocomplete="off" />
+        <button id="url-go" type="submit" title="Git">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+
+      <div class="nav-sep"></div>
+
+      <!-- FPS -->
+      <div id="fps-chip">0 FPS</div>
+
+      <!-- Status -->
+      <div id="status-chip"><span class="dot"></span><span id="status-text">Bağlanıyor…</span></div>
+
+      <!-- Fullscreen -->
+      <button class="nav-btn" id="btn-fullscreen" title="Tam Ekran (F11)">
+        <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+    </div>
+
+    <!-- Video / Canvas Area -->
+    <div id="viewport-wrapper">
+      <canvas id="fallback" width="1920" height="1080" tabindex="0"></canvas>
+      <video  id="webrtcVideo" autoplay playsinline muted tabindex="0"></video>
+    </div>
+
+  </div>
+
+  <script src="app.js?v=4"></script>
+</body>
+
+</html>
